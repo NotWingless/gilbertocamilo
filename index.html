@@ -24,8 +24,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="capa.css?v=a316a9ce">
-<link rel="stylesheet" href="estilo.css?v=a316a9ce">
+<link rel="stylesheet" href="capa.css?v=8204b0e6">
+<link rel="stylesheet" href="estilo.css?v=8204b0e6">
 </head>
 <body>
 <a class="pula" href="#conteudo">Ir para o conteúdo</a>
@@ -38,6 +38,7 @@
 <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M3 9h4l5-4.500v15L7 15H3z" fill="currentColor"/><path d="m16 9.500 5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-sai" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-legenda" viewBox="0 0 24 24"><path d="M2.500 5h19v14h-19z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 10.200a2.300 2.300 0 1 0 0 3.600M18 10.200a2.300 2.300 0 1 0 0 3.600" fill="none" stroke="currentColor" stroke-width="1.800"/></symbol>
 <symbol id="i-cinema" viewBox="0 0 24 24"><path d="M2.500 6.500h19v11h-19z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.500 15.500 5.500 5.500" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-fecha" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2"/></symbol>
@@ -75,6 +76,7 @@
       <span class="relogio"><b id="agora">0:00</b> <span id="total">0:00</span></span>
       <span class="agora-em" id="agora-em"></span>
       <button type="button" data-p="vel" aria-label="Velocidade" class="vel" id="vel">1x</button>
+      <button type="button" data-p="legenda" aria-label="Legenda" aria-pressed="false"><svg><use href="#i-legenda"/></svg></button>
       <span class="volume"><button type="button" data-p="mudo" aria-label="Tirar o som"><svg><use href="#i-som"/></svg></button><input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume"></span>
       <button type="button" data-p="cinema" aria-label="Modo cinema" class="so-largo"><svg><use href="#i-cinema"/></svg></button>
       <button type="button" data-p="cheia" aria-label="Tela cheia"><svg><use href="#i-cheia"/></svg></button>
@@ -86,11 +88,11 @@
 <nav class="barra" aria-label="Atalhos"><a href="#" data-r="inicio"><svg><use href="#i-casa"/></svg>Início</a><a href="#busca" data-r="busca"><svg><use href="#i-busca"/></svg>Buscar</a><a href="#acervo" data-r="acervo"><svg><use href="#i-grade"/></svg>Catálogo</a><a href="#trilhas" data-r="trilhas"><svg><use href="#i-trilha"/></svg>Trilhas</a><a href="#lista" data-r="lista"><svg><use href="#i-lista"/></svg>Lista</a></nav>
 <div class="recado" id="recado" role="status" aria-live="polite"></div>
 <noscript><p style="padding:120px 24px">Esta página precisa de JavaScript para funcionar.</p></noscript>
-<script>window.VERSAO="a316a9ce"</script>
-<script src="busca.js?v=a316a9ce"></script>
-<script src="capa.js?v=a316a9ce"></script>
-<script src="parede.js?v=a316a9ce"></script>
-<script src="player.js?v=a316a9ce"></script>
-<script src="app.js?v=a316a9ce"></script>
+<script>window.VERSAO="8204b0e6"</script>
+<script src="busca.js?v=8204b0e6"></script>
+<script src="capa.js?v=8204b0e6"></script>
+<script src="parede.js?v=8204b0e6"></script>
+<script src="player.js?v=8204b0e6"></script>
+<script src="app.js?v=8204b0e6"></script>
 </body>
 </html>

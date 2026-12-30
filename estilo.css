@@ -232,7 +232,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
 .cortes{position:absolute;inset:0;pointer-events:none}.cortes i{position:absolute;top:10px;height:6px;left:calc(var(--a)*100%);width:calc((var(--b) - var(--a))*100% - 3px);background:linear-gradient(to right,var(--cor) calc((var(--f) - var(--a))/(var(--b) - var(--a))*100%),rgb(255 255 255/.27) 0);transition:height .15s,top .15s}.tempo:hover .cortes i{height:10px;top:8px}
 .tempo::after{content:"";position:absolute;left:calc(var(--f,0)*100%);width:4px;height:18px;top:4px;margin-left:-2px;background:#fff;transition:height .15s,top .15s}.tempo:hover::after{height:24px;top:1px}
 .balao{position:absolute;bottom:30px;transform:translateX(-50%);background:#fff;color:#000;font-weight:640;padding:6px 10px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;pointer-events:none;z-index:4}
-.botoes{display:flex;align-items:center;gap:2px;padding:0 4px;height:54px}.botoes button{width:46px;height:46px;display:grid;place-items:center;transition:background .15s}.botoes button:hover{background:rgb(255 255 255/.16)}.botoes .grande svg{width:28px;height:28px}.botoes button svg{width:25px;height:25px}
+.botoes{display:flex;align-items:center;gap:2px;padding:0 4px;height:54px}.botoes button{width:46px;height:46px;display:grid;place-items:center;transition:background .15s}.botoes button:hover{background:rgb(255 255 255/.16)}.botoes .grande svg{width:28px;height:28px}.botoes button svg{width:25px;height:25px}.botoes [aria-pressed=true]{color:var(--cor)}.botoes [hidden]{display:none}
 .relogio{padding:0 12px;font-variant-numeric:tabular-nums;color:var(--t2);white-space:nowrap}.relogio b{color:#fff;font-weight:680}.relogio span::before{content:"/ "}
 .agora-em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t2)}
 .vel{width:auto!important;min-width:52px;padding:0 8px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -243,7 +243,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
 /* tela cheia: o vídeo ocupa tudo e os comandos ficam embaixo */
 #palco.cheia,#palco.falsa-cheia{position:fixed;inset:0;width:100%!important;height:100%!important;left:0!important;top:0!important;z-index:90;display:flex;flex-direction:column}#palco.cheia .quadro,#palco.falsa-cheia .quadro{flex:1;height:auto;min-height:0}#palco.cheia .comandos,#palco.falsa-cheia .comandos{padding:0 clamp(8px,2vw,28px) max(6px,env(safe-area-inset-bottom))}
 /* pequeno, no canto, enquanto se navega */
-#palco.mini{display:flex;flex-direction:column;position:fixed;right:20px;bottom:20px;width:384px;--alto:216px;z-index:40;box-shadow:0 24px 70px #000,0 4px 18px #000}#palco.mini .agora-em,#palco.mini .volume,#palco.mini [data-p=cinema],#palco.mini .vel{display:none}#palco.mini .relogio{flex:1}#palco.mini .botoes{height:48px}
+#palco.mini{display:flex;flex-direction:column;position:fixed;right:20px;bottom:20px;width:384px;--alto:216px;z-index:40;box-shadow:0 24px 70px #000,0 4px 18px #000}#palco.mini .agora-em,#palco.mini .volume,#palco.mini [data-p=cinema],#palco.mini [data-p=legenda],#palco.mini .vel{display:none}#palco.mini .relogio{flex:1}#palco.mini .botoes{height:48px}
 #palco.mini .mini-ficha,#palco.barra-mini .mini-ficha{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;order:-1}.mini-ficha a{flex:1;min-width:0;font-weight:660;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 0}.mini-ficha a:hover{text-decoration:underline;text-underline-offset:4px}.mini-ficha button{width:44px;height:44px;display:grid;place-items:center}
 #palco.barra-mini{position:fixed;left:0;right:0;bottom:var(--barra,0px);z-index:29;background:#1e1e1e}#palco.barra-mini .quadro,#palco.barra-mini .comandos{position:absolute;width:320px;height:200px;left:-9999px;visibility:hidden}#palco.barra-mini a::before{content:"Voltar para  ";color:var(--t2);font-weight:500}
 
@@ -295,6 +295,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
 @media (min-width:900px) and (max-height:600px){.abre-txt{--larg:clamp(420px,32vw,500px);gap:12px;bottom:20px}.abre-frase{gap:10px}.abre .campo{height:52px}.abre-achou li:nth-child(n+3){display:none}}
 @media (max-width:899px) and (max-height:650px){.abre{min-height:430px}.abre-p{display:none}.abre-achou li:nth-child(n+3){display:none}}
 @media (max-width:420px){.botoes button{width:42px}.botoes [data-p=mudo]{display:none}}
+@media (max-width:400px){#total{display:none}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* navegadores antigos, sem unidades de container: o título sai em letra comum */
 @supports not (width:1cqw){.capa-letra span,.letreiro span,.bloco span{white-space:normal!important;font-size:15px!important;line-height:1.05!important}.letreiro span,.bloco span{display:inline!important;font-size:clamp(2.2rem,6vw,4.500rem)!important}.capa-letra{position:absolute;left:9px;right:9px;bottom:10px}}

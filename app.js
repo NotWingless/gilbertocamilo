@@ -287,7 +287,7 @@ function sobreTela() {
   <h2>Os textos do pastor</h2><p>Vêm do blog dele e são lidos de lá na hora em que você abre. Se ele corrigir ou apagar um texto, muda aqui também. A ligação entre texto e vídeo foi feita pelo título, pela data e pelas palavras em comum.</p>
   <h2>Os vídeos</h2><p>Tocam no player oficial do YouTube. Os vídeos marcados pelo canal para não tocar em outros sites abrem no YouTube.</p>
   <h2>As capas</h2><p>As imagens foram criadas por computador para esta biblioteca. Não são fotos de cultos.</p>
-  <h2>Atalhos no computador</h2><p>Espaço toca e pausa. As setas voltam e avançam cinco segundos, J e L dez. M tira o som, F abre a tela cheia, C liga o modo cinema e a barra (/) leva para a busca.</p>
+  <h2>Atalhos no computador</h2><p>Espaço toca e pausa. As setas voltam e avançam cinco segundos, J e L dez. M tira o som, C liga a legenda, F abre a tela cheia, T liga o modo cinema e a barra (/) leva para a busca.</p>
   <h2>Privacidade</h2><p>Não há cadastro nem contagem de visitas. A sua lista, o ponto em que você parou e as anotações ficam só no seu aparelho. Ao tocar um vídeo ou abrir um texto, valem as regras do YouTube e do Blogger, que são do Google.</p>
   <p class="acoes"><a class="bt" href="${CANAL}" ${fora}>Canal no YouTube</a><a class="bt" href="${BLOG}" ${fora}>Blog do pastor</a></p></section>`;
 }
@@ -470,9 +470,9 @@ function mensagem(id, j, seg, op) {
   if (seg == null && ini > 20) recado('Continuando de ' + tempo(ini));
   toca(j, ini, op.toca);
 }
-const itemDe = (c, j) => ({ m: c.i, j, v: c.r[j][0], dur: c.r[j][2], fechado: !!c.r[j][5], trechos: j === 0 ? c.m : [], titulo: c.t });
+const itemDe = (c, j) => ({ m: c.i, j, v: c.r[j][0], dur: c.r[j][2], fechado: !!c.r[j][5], leg: c.r[j][3] > 0, trechos: j === 0 ? c.m : [], titulo: c.t });
 function toca(j, seg, play) {
-  const c = sala.c; sala.j = j; Player.ajusta({ vel: G.cfg.vel, volume: G.cfg.volume });
+  const c = sala.c; sala.j = j; Player.ajusta({ vel: G.cfg.vel, volume: G.cfg.volume, legenda: G.cfg.legenda });
   const q = $('.quadro', Player.palco); q.style.backgroundImage = `url(arte/l/${c.v[0]}.webp)`; q.style.backgroundPosition = `50% ${Capa.arte(c.v[0]).l}%`;
   encaixa(); Player.abre(itemDe(c, j), { seg, toca: play }); encaixa();
   for (const b of $$('[data-grav]')) b.setAttribute('aria-pressed', +b.dataset.grav === j);
@@ -650,7 +650,7 @@ document.addEventListener('keydown', e => {
   if (n.matches?.('[role=tab]') && /^Arrow(Left|Right)$/.test(e.key)) { const l = $$('[role=tab]', n.parentNode), k = (l.indexOf(n) + (e.key === 'ArrowRight' ? 1 : -1) + l.length) % l.length; l[k].focus(); l[k].click(); e.preventDefault(); return; }
   if (escreve || !sala || !Player.item) return;
   if (e.key === ' ' && n.closest?.('button, a, summary, [role=tab]')) return;
-  const f = { ' ': Player.alterna, k: Player.alterna, j: () => Player.vaiPara(Player.pos - 10), l: () => Player.vaiPara(Player.pos + 10), ArrowLeft: () => Player.vaiPara(Player.pos - 5), ArrowRight: () => Player.vaiPara(Player.pos + 5), m: Player.mudaMudo, f: Player.cheia, c: () => $('[data-p=cinema]').click() }[e.key];
+  const f = { ' ': Player.alterna, k: Player.alterna, j: () => Player.vaiPara(Player.pos - 10), l: () => Player.vaiPara(Player.pos + 10), ArrowLeft: () => Player.vaiPara(Player.pos - 5), ArrowRight: () => Player.vaiPara(Player.pos + 5), m: Player.mudaMudo, f: Player.cheia, c: Player.mudaLegenda, t: () => $('[data-p=cinema]').click() }[e.key];
   if (f) { e.preventDefault(); f(); }
 });
 // quem rola a transcrição com a mão manda; o acompanhamento volta depois
