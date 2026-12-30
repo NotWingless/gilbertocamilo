@@ -119,6 +119,7 @@ const Player = (() => {
   const trocaCheia = () => { const on = !!(document.fullscreenElement || document.webkitFullscreenElement); palco.classList.toggle('cheia', on); icone(el.cheia, on ? 'sai' : 'cheia'); el.cheia.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia'); if (!on) avisa('encaixa'); };
   document.addEventListener('fullscreenchange', trocaCheia); document.addEventListener('webkitfullscreenchange', trocaCheia);
 
+  if (semCheia) el.cheia.hidden = true; // no iPhone a tela cheia fica nos botões do próprio YouTube
   function encerra() { if (item && pos > 5) avisa('guarda', item, pos, dur); solta(); item = null; palco.hidden = true; palco.className = ''; }
   function pausa() { if (yt && pronto && tocando) yt.pauseVideo(); }
 

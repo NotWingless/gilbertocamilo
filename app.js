@@ -73,7 +73,7 @@ function cartaz(c, o = {}) {
 const correr = (html, nome, classe = '') => `<div class="corre ${classe}"><button type="button" class="seta" data-anda="-1" aria-label="Voltar em ${esc(nome)}" disabled>${ic('esq')}</button><div class="faixa-corre" tabindex="0" role="group" aria-label="${esc(nome)}">${html}</div><button type="button" class="seta" data-anda="1" aria-label="Avançar em ${esc(nome)}">${ic('dir')}</button></div>`;
 const etiquetas = c => c.h.map(t => `<a class="et" href="#tema-${info.temas[t][0]}">${esc(info.temas[t][1])}</a>`).join('');
 const fichaTxt = c => `<span>${dia(c.d)}</span><span>${lista([...new Set(c.r.map(r => LOCAL[r[1]]))])}</span><span>${duracao(total(c))}</span>`;
-const linha = (c, o = {}) => `<li class="aula${G.w[c.i] ? ' vista' : ''}${o.atual ? ' atual' : ''}"><a href="#m-${c.i}" data-toca${o.fila ? ` data-fila="${o.fila}"` : ''}${o.atual ? ' aria-current="true"' : ''}>${o.n ? `<span class="num">${G.w[c.i] ? ic('certo') : o.n}</span>` : ''}${Capa.html(c.v)}<span class="aula-txt"><b>${esc(c.t)}</b><span>${esc(o.pq || (o.resumo ? c.s : diaCurto(c.d)))}</span></span><span class="aula-dur">${duracao(total(c))}</span></a></li>`;
+const linha = (c, o = {}) => `<li class="aula${o.n ? '' : ' sem-num'}${G.w[c.i] ? ' vista' : ''}${o.atual ? ' atual' : ''}"><a href="#m-${c.i}" data-toca${o.fila ? ` data-fila="${o.fila}"` : ''}${o.atual ? ' aria-current="true"' : ''}>${o.n ? `<span class="num">${G.w[c.i] ? ic('certo') : o.n}</span>` : ''}${Capa.html(c.v)}<span class="aula-txt"><b>${esc(c.t)}</b><span>${esc(o.pq || (o.resumo ? c.s : diaCurto(c.d)))}</span></span><span class="aula-dur">${duracao(total(c))}</span></a></li>`;
 function momento([c, j], o = {}) {
   const [s, t] = c.m[j];
   return `<li class="momento" data-momento="${c.i}-${j}" style="${Capa.estilo(c.v[0], c.v[1])}"><a href="#m-${c.i}-0-${s}" data-toca aria-label="Tocar: ${esc(t)}, aos ${tempo(s)} de ${esc(c.t)}"><span class="momento-foto" aria-hidden="true"></span><blockquote></blockquote><h3>${esc(t)}</h3><p>${esc(c.t)}</p><span class="momento-toca">${ic('toca')}${tempo(s)}</span></a></li>`;
@@ -99,7 +99,7 @@ function inicio() {
     <canvas id="parede" aria-hidden="true"></canvas><div class="abre-sombra" aria-hidden="true"></div>
     <div class="abre-txt">
       <div class="abre-pilha"><div class="abre-frase">${bloco('h1', 'h1')}
-      <p class="abre-p">São ${Math.round(seg / 3600)} horas do Pr. Gilberto Camilo com cada fala transcrita. Escreva um assunto e veja onde ele falou disso.</p></div><div class="abre-achou" id="achou" aria-live="polite"></div></div>
+      <p class="abre-p">São ${Math.round(seg / 3600)} horas de mensagens do Pr. Gilberto Camilo, com as falas transcritas. Escreva um assunto e veja onde ele falou disso.</p></div><div class="abre-achou" id="achou" aria-live="polite"></div></div>
       <form class="campo" id="campo" role="search"><input type="search" id="q1" autocomplete="off" enterkeyhint="search" aria-label="Escreva um assunto, uma frase ou um texto bíblico" placeholder="Um assunto ou uma frase"><button type="submit" aria-label="Procurar">${ic('busca')}</button></form>
       <div class="sugere" id="sugere">${SUGERE.map(s => `<button type="button" data-diz="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       <p class="acoes abre-acoes" id="abre-acoes"><a class="bt cheio" href="#m-${novo.i}" data-toca>${ic('toca')}Assistir à mais recente</a><a class="bt" href="#trilhas">Escolher uma trilha</a></p>
@@ -117,11 +117,11 @@ function inicio() {
     </div>
     ${novo.m.length ? `<ol class="cd-moms" aria-label="Melhores momentos">${novo.m.map(([s, t]) => `<li><a href="#m-${novo.i}-0-${s}" data-toca><span>${tempo(s)}</span>${esc(t)}</a></li>`).join('')}</ol>` : ''}
   </section>
-  <section class="sec vive" aria-label="Trilhas">${bloco('vivendo')}<p class="sub">Dez trilhas de seis mensagens, na ordem certa para o momento em que você está.</p>${vive()}</section>
+  <section class="sec vive" aria-label="Trilhas">${bloco('vivendo')}<p class="sub">Dez trilhas de seis mensagens, em ordem, para o momento em que você está.</p>${vive()}</section>
   <section class="sec" aria-label="Temas"><div class="cab">${bloco('temas')}<a class="mais-link" href="#temas">Ver os 19 temas</a></div>
     ${correr(info.temas.map((t, k) => [t, k]).sort((a, b) => conta[b[1]][0] - conta[a[1]][0]).map(([t, k]) => `<a class="cartaz grande" href="#tema-${t[0]}" aria-label="${esc(t[1])}, ${conta[k][0]} mensagens">${Capa.html(t[3])}<span class="leg"><span>${quantos(conta[k][0], 'mensagem', 'mensagens')}</span><span>${horas(conta[k][1])}</span></span></a>`).join(''), 'temas', 'cartazes grandes')}</section>
   <section class="asas" style="${Capa.estilo('aguia', 0)}" aria-label="Série em destaque"><div class="asas-foto" aria-hidden="true" style="background-image:url(arte/l/aguia.webp)"></div>
-    <div class="asas-txt">${bloco('asas')}<p class="sub">Uma mensagem por dia no Salmo 91, gravadas em abril de 2020. Marque os dias conforme avança.</p>
+    <div class="asas-txt">${bloco('asas')}<p class="sub">Uma mensagem por dia no Salmo 91, gravadas em abril de 2020. Os dias que você assistir ficam marcados.</p>
     <ol class="dias">${asas.ids.map((i, k) => `<li><a href="#m-${i}" data-toca data-fila="s-asas" class="${G.w[i] ? 'vista' : ''}" aria-label="Dia ${k + 1}: ${esc(por.get(i).t.replace(/^.*?: /, ''))}${G.w[i] ? ', assistido' : ''}" title="${esc(por.get(i).t.replace(/^.*?: /, ''))}">${k + 1}</a></li>`).join('')}</ol>
     <p class="acoes"><a class="bt cheio" href="#serie-asas">Ver os 21 dias</a><span class="conta">${vistas(asas.ids) ? vistas(asas.ids) + ' de 21 assistidos' : horas(asas.ids.reduce((n, i) => n + total(por.get(i)), 0)) + ' no total'}</span></p></div></section>
   <section class="sec" aria-label="Séries"><div class="cab">${bloco('series')}<a class="mais-link" href="#series">Ver as ${info.series.length} séries</a></div>
@@ -149,7 +149,7 @@ const faq = seg => [
   ['Preciso pagar ou criar conta?', 'Não. É só abrir e assistir.'],
   ['De onde vêm os vídeos?', `Do canal do pastor no YouTube. Eles tocam aqui dentro, no player do próprio YouTube, por isso o nome do YouTube aparece no canto do vídeo. Alguns vídeos de 2020 e 2021 estão fechados para tocar fora de lá e abrem no canal.`],
   ['Quem escreveu os resumos?', `Uma inteligência artificial, a partir da transcrição automática do YouTube ou do texto do pastor. Os temas, as trilhas e os títulos dos momentos também. Pode haver erro: o que vale é o que está no vídeo.`],
-  ['Como acho uma frase que ouvi?', `Escreva a frase na busca. São ${quantos(info.rec.length, 'gravação', 'gravações')} com cada fala transcrita. Com aspas, a busca procura a frase exata.`],
+  ['Como acho uma frase que ouvi?', `Escreva a frase na busca. São ${quantos(info.rec.length, 'gravação transcrita', 'gravações transcritas')}. Com aspas, a busca procura a frase exata.`],
   ['O que eu salvo e anoto fica onde?', 'Só neste aparelho. Se você limpar os dados do navegador ou trocar de celular, a lista e as anotações não vão junto.'],
   ['Funciona no celular?', 'Sim. O vídeo fica preso no alto da tela enquanto você lê a transcrição, o texto do pastor ou as suas anotações.'],
 ].map(([p, r]) => `<details><summary>${p}${ic('mais')}</summary><p>${r}</p></details>`).join('') + `<p class="acoes"><a class="bt" href="#sobre">Como a biblioteca foi feita</a></p>`;
@@ -159,7 +159,7 @@ function ligaParede() {
   const semParede = () => { sec.classList.add('parada'); };
   const larga = innerWidth >= 900 && !navigator.connection?.saveData;
   try {
-    parede = window.Parede && Parede(cv, { total: acervo.length, calma: calma.matches, leve: 'arte/parede-p.webp', nitido: larga || devicePixelRatio > 2 && innerWidth > 500 ? 'arte/parede-g.webp' : null, cores: acervo.map(c => corDe(c.v)), falhou: semParede,
+    parede = window.Parede && Parede(cv, { total: acervo.length, calma: calma.matches, leve: 'arte/parede-p', nitido: larga || devicePixelRatio > 2 && innerWidth > 500 ? 'arte/parede-g' : null, cores: acervo.map(c => corDe(c.v)), falhou: semParede,
       aponta: i => { nome.textContent = i < 0 ? '' : acervo[i].t; sec.classList.toggle('mira', i >= 0); } });
   } catch (e) { console.warn(e); parede = null; }
   if (!parede) semParede();
@@ -287,6 +287,7 @@ function sobreTela() {
   <h2>Os textos do pastor</h2><p>Vêm do blog dele e são lidos de lá na hora em que você abre. Se ele corrigir ou apagar um texto, muda aqui também. A ligação entre texto e vídeo foi feita pelo título, pela data e pelas palavras em comum.</p>
   <h2>Os vídeos</h2><p>Tocam no player oficial do YouTube. Os vídeos marcados pelo canal para não tocar em outros sites abrem no YouTube.</p>
   <h2>As capas</h2><p>As imagens foram criadas por computador para esta biblioteca. Não são fotos de cultos.</p>
+  <h2>Atalhos no computador</h2><p>Espaço toca e pausa. As setas voltam e avançam cinco segundos, J e L dez. M tira o som, F abre a tela cheia, C liga o modo cinema e a barra (/) leva para a busca.</p>
   <h2>Privacidade</h2><p>Não há cadastro nem contagem de visitas. A sua lista, o ponto em que você parou e as anotações ficam só no seu aparelho. Ao tocar um vídeo ou abrir um texto, valem as regras do YouTube e do Blogger, que são do Google.</p>
   <p class="acoes"><a class="bt" href="${CANAL}" ${fora}>Canal no YouTube</a><a class="bt" href="${BLOG}" ${fora}>Blog do pastor</a></p></section>`;
 }
@@ -494,7 +495,7 @@ function encaixa() {
 }
 function pintaAbas() {
   const s = $('#sala'); if (!s) return; s.dataset.foco = sala.foco;
-  for (const b of $$('[data-aba]')) { const [g, n] = b.dataset.aba.split('-'), junta = !!b.closest('.juntas'), on = sala[g] === n && (!junta || sala.foco === g); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  for (const b of $$('[data-aba]')) { const [g, n] = b.dataset.aba.split('-'), junta = !!b.closest('.juntas'), on = sala[g] === n && (!junta || sala.foco === g); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && junta) { const t = b.parentNode; t.scrollTo({ left: b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: calma.matches ? 'auto' : 'smooth' }); } }
   for (const p of $$('.lado .painel')) p.hidden = p.id !== 'p-' + sala.a; for (const p of $$('.baixo .painel')) p.hidden = p.id !== 'p-' + sala.b;
 }
 function trocaAba(g, n) {
@@ -602,7 +603,7 @@ function rota(ev) {
   if (document.startViewTransition && !calma.matches && !op.seco) {
     if (capa) capa.style.viewTransitionName = 'capa';
     const t = document.startViewTransition(() => { if (capa) capa.style.viewTransitionName = ''; faz(); if (capa && $('#vaga')) Player.palco.style.viewTransitionName = 'capa'; });
-    t.finished.catch(() => {}).finally(() => { Player.palco.style.viewTransitionName = ''; });
+    t.ready.catch(() => {}); t.updateCallbackDone.catch(e => console.error(e)); t.finished.catch(() => {}).finally(() => { Player.palco.style.viewTransitionName = ''; });
   } else faz();
   if (ev) tela.focus({ preventScroll: true });
 }
