@@ -49,7 +49,8 @@ function Parede(tela, op) {
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const carrega = async u => {
-    const im = new Image(); im.decoding = 'async'; im.src = u; await im.decode();
+    const pega = async x => { const im = new Image(); im.decoding = 'async'; im.crossOrigin = 'anonymous'; im.src = x; await im.decode(); return im; };
+    const im = await pega(u + '.avif').catch(() => pega(u + '.webp'));
     if (im.width > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -111,8 +112,8 @@ function Parede(tela, op) {
     // a luz: segue o ponteiro; sem ponteiro, passeia sozinha
     const e = suave(vai), auto = [W * (largo ? .66 : .5) + Math.sin(tempo * .33) * W * .26, H * (largo ? .45 : .27) + Math.sin(tempo * .47 + 1) * H * .16];
     const p = naParede(...(rato || auto)), s = calma ? 1 : 1 - Math.exp(-dt * (rato ? 5 : 2)); foco[0] += (p[0] - foco[0]) * s; foco[1] += (p[1] - foco[1]) * s;
-    let muda = false;
-    for (let i = 0; i < N; i++) if (luz[i] !== alvo[i] && agora >= hora[i]) { luz[i] += calma ? alvo[i] - luz[i] : (alvo[i] - luz[i]) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(alvo[i] - luz[i]) < .004) luz[i] = alvo[i]; muda = true; }
+    let muda = false, falta = false;
+    for (let i = 0; i < N; i++) if (luz[i] !== alvo[i]) { if (agora < hora[i]) { falta = true; continue; } luz[i] += calma ? alvo[i] - luz[i] : (alvo[i] - luz[i]) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(alvo[i] - luz[i]) < .004) luz[i] = alvo[i]; muda = true; }
     if (muda) { gl.bindBuffer(gl.ARRAY_BUFFER, bLuz); gl.bufferSubData(gl.ARRAY_BUFFER, 0, luz); }
     const abre = calma ? 1 : Math.min(1, t0 ? (agora - t0) / 2200 : 0), ab = 1 - Math.pow(1 - abre, 3);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -123,7 +124,7 @@ function Parede(tela, op) {
       if (e > .02) { gl.uniform1f(U.halo, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N); gl.depthMask(true); }
     }
     if (rato && op.aponta) { const i = qual(naParede(...rato)), v = i >= 0 && (vai < .5 || alvo[i] > 0 || luz[i] > 0) ? i : -1; if (v !== sob) { sob = v; op.aponta(v); } }
-    if (!calma) pede(); else if (muda || modo !== vai) pede();
+    if (!calma || muda || falta || modo !== vai) pede();
   }
   const pede = () => { if (!quadro && ativo) quadro = requestAnimationFrame(desenha); };
 
@@ -139,7 +140,7 @@ function Parede(tela, op) {
     acende(brilhos) {
       const agora = performance.now(); modo = brilhos ? 1 : 0;
       const cx = foco[0], cy = foco[1];
-      for (let i = 0; i < N; i++) { alvo[i] = brilhos?.get(i) || 0; hora[i] = agora + (alvo[i] > luz[i] ? 260 + Math.hypot(pos[i * 2] - cx, pos[i * 2 + 1] - cy) * 16 : 0); }
+      for (let i = 0; i < N; i++) { alvo[i] = brilhos?.get(i) || 0; hora[i] = agora + (alvo[i] > luz[i] && !calma ? 260 + Math.hypot(pos[i * 2] - cx, pos[i * 2 + 1] - cy) * 16 : 0); }
       pede();
     },
   };
