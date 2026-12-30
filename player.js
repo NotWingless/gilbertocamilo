@@ -27,9 +27,9 @@ const Player = (() => {
     item = novo; pos = seg; salvo = 0; palco.hidden = false; tapa.hidden = true; tapa.className = 'tapa'; tapa.replaceChildren();
     palco.classList.remove('fim'); palco.classList.toggle('fechado', !!novo.fechado || previa);
     dur = novo.dur; pinta(); riscaTrechos();
-    if (novo.fechado || previa && toca) { solta(); avisa('fora', novo, previa); return; }
+    if (novo.fechado || previa) { solta(); avisa('fora', novo, previa); return; }
     if (mesmo) { vaiPara(seg || pos, toca); return; }
-    if (!toca) { solta(); avisa('espera', novo, seg); if (!previa) chamaApi().catch(() => {}); return; } // a nossa capa; o YouTube só entra quando a pessoa dá play
+    if (!toca) { solta(); avisa('espera', novo, seg); chamaApi().catch(() => {}); return; } // a nossa capa; o YouTube só entra quando a pessoa dá play
     pedido = { v: novo.v, seg, toca };
     if (yt && pronto) { carrega(); return; }
     palco.classList.add('carregando');

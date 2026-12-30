@@ -2,7 +2,8 @@
 const { pega, palavras, limpa } = Busca;
 const $ = (s, em = document) => em.querySelector(s), $$ = (s, em = document) => [...em.querySelectorAll(s)];
 const tela = $('#conteudo'), campo = $('#q'), corpo = document.body, raiz = document.documentElement;
-const NOME = 'Biblioteca Gilberto Camilo', OFICIAL = 'https://notwingless.github.io/gilbertocamilo/', NO_AR = false; // NO_AR: o endereço oficial já responde
+// FORA: onde a biblioteca funciona inteira, para a prévia do Claude (que não toca vídeo) apontar. FIXO: já é o endereço definitivo, pode ser mandado para os outros.
+const NOME = 'Biblioteca Gilberto Camilo', FORA = 'https://raw.githack.com/NotWingless/gilbertocamilo/gh-pages/', FIXO = false;
 const CANAL = 'https://www.youtube.com/@gilbertocamilojr', BLOG = 'https://gilbertocamilo.blogspot.com/';
 const LOCAL = { P: 'Porto Alegre', G: 'Gramado', V: 'Arena Videira', U: 'Auditório Araújo Vianna' };
 const MES = 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
@@ -33,8 +34,8 @@ const youtube = (v, s) => 'https://www.youtube.com/watch?v=' + encodeURIComponen
 const zap = t => 'https://wa.me/?text=' + encodeURIComponent(t);
 const fora = 'target="_blank" rel="noopener"';
 const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const base = () => Player.previa ? OFICIAL : location.origin + location.pathname.replace(/[^/]*$/, '');
-const linkDe = (i, s, g) => Player.previa && !NO_AR ? youtube(por.get(i).r[g || 0][0], Math.floor(s || 0)) : base() + 'm/' + i + '/' + (s ? '?t=' + Math.floor(s) + (g ? '&g=' + g : '') : '');
+const base = () => Player.previa ? FORA : location.origin + location.pathname.replace(/[^/]*$/, '');
+const linkDe = (i, s, g) => Player.previa && !FIXO ? youtube(por.get(i).r[g || 0][0], Math.floor(s || 0)) : base() + 'm/' + i + '/' + (FIXO ? '' : 'index.html') + (s ? '?t=' + Math.floor(s) + (g ? '&g=' + g : '') : '');
 const total = c => c.r[0][2];
 const aberta = c => c.r.findIndex(r => !r[5]);
 const corDe = v => Capa.arte(v[0]).cor;
@@ -558,14 +559,18 @@ Player.ao('encaixa', () => encaixa());
 Player.ao('encerrou', () => { corpo.classList.remove('tem-mini'); });
 Player.ao('quer', (it, s) => { if (it && sala?.c.i === it.m) toca(sala.j, s ?? Player.pos, true); else if (it) vai(`m-${it.m}-${it.j}-${Math.floor(Player.pos)}`, { toca: true }); });
 // antes do play: a capa da mensagem no lugar do vídeo
-Player.ao('espera', (it, seg) => {
-  const c = por.get(it.m), p = G.p[it.m], segue = seg > 5 && p && Math.abs(p[0] - 3 - seg) < 3, de = seg > 5 ? tempo(seg) : '';
+function frente(c, botoes) {
   Player.tapa.classList.add('com-espera'); Player.tapa.hidden = false;
-  Player.tapa.innerHTML = `<div class="espera"><p class="letreiro" aria-hidden="true" style="--r:${(c.v[3].reduce((n, l) => n + l[2] * .8, 0) * .01136).toFixed(3)}">${letras(c.v[3])}</p><p class="acoes"><button type="button" class="bt cheio" id="da-play">${ic('toca')}${segue ? 'Continuar de ' + de : de ? 'Assistir de ' + de : 'Assistir'}</button>${de ? '<button type="button" class="bt" data-de="0">Do começo</button>' : ''}</p></div>`;
+  Player.tapa.innerHTML = `<div class="espera"><p class="letreiro" aria-hidden="true" style="--r:${(c.v[3].reduce((n, l) => n + l[2] * .8, 0) * .01136).toFixed(3)}">${letras(c.v[3])}</p><p class="acoes">${botoes}</p></div>`;
+}
+Player.ao('espera', (it, seg) => {
+  const p = G.p[it.m], segue = seg > 5 && p && Math.abs(p[0] - 3 - seg) < 3, de = seg > 5 ? ' de ' + tempo(seg) : '';
+  frente(por.get(it.m), `<button type="button" class="bt cheio" id="da-play">${ic('toca')}${segue ? 'Continuar' : 'Assistir'}${de}</button>${de ? '<button type="button" class="bt" data-de="0">Do começo</button>' : ''}`);
 });
 Player.ao('fora', (it, previa) => {
-  const c = por.get(it.m), la = previa && NO_AR, u = la ? OFICIAL + `#m-${c.i}` : youtube(it.v, Math.floor(Player.pos) || 0);
-  Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>${previa ? 'Nesta prévia o vídeo não toca. No endereço próprio da biblioteca, ele toca aqui dentro.' : 'O canal não liberou este vídeo para tocar fora do YouTube.'}</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${u}" ${fora}>${ic('toca')}${la ? 'Abrir a biblioteca' : 'Assistir no YouTube'}</a></p></div>`; Player.tapa.hidden = false;
+  const c = por.get(it.m), s = Math.floor(Player.pos) || 0;
+  if (previa && !it.fechado) return frente(c, `<a class="bt cheio" id="tapa-ver" href="${FORA}index.html#m-${c.i}${s || it.j ? `-${it.j}-${s}` : ''}" ${fora}>${ic('toca')}Assistir${s > 5 ? ' de ' + tempo(s) : ''}</a><span>Abre em outra aba</span>`);
+  Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>O canal não liberou este vídeo para tocar fora do YouTube.</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${youtube(it.v, s)}" ${fora}>${ic('toca')}Assistir no YouTube</a></p></div>`; Player.tapa.hidden = false;
 });
 Player.ao('erro', (it, cod) => {
   if (cod === 101 || cod === 150) { const c = por.get(it.m), o = c.r.findIndex((r, n) => n !== it.j && !r[5]); c.r[it.j][5] = 1; if (o >= 0 && sala?.c === c) return toca(o, 0, false); }
@@ -639,7 +644,7 @@ document.addEventListener('click', e => {
   const ir = t.closest('[data-ir]'); if (ir && sala.achados.length) { sala.aqui = (sala.aqui + +ir.dataset.ir + sala.achados.length) % sala.achados.length; placar($('#achar').value); levaAchado(); return; }
   const ti = t.closest('[data-tira]'); if (ti) { G.n[sala.c.i].splice(+ti.dataset.tira, 1); grava(); pintaNotas(); return; }
   if (t.closest('[data-tenta]')) { toca(sala.j, Player.pos, true); return; }
-  if (sala && t.closest('.espera')) { const b = t.closest('[data-de]'); toca(sala.j, b ? +b.dataset.de : Player.pos, true); return; }
+  if (sala && t.closest('.espera')) { if (Player.previa) { if (!t.closest('a')) $('#tapa-ver').click(); return; } const b = t.closest('[data-de]'); toca(sala.j, b ? +b.dataset.de : Player.pos, true); return; }
   if (t.closest('#envia')) { const s = Math.floor(Player.pos), m = [...sala.c.m].reverse().find(m => sala.j === 0 && m[0] <= s); compartilha(`${m && s > 30 ? m[1] + '\n' : ''}${sala.c.t}, Pr. Gilberto Camilo`, linkDe(sala.c.i, s > 30 ? s : 0, sala.j)); return; }
   if (t.closest('#leva-notas')) { compartilha(`Minhas anotações: ${sala.c.t}\n\n${G.n[sala.c.i].map(n => tempo(n[0]) + ' ' + n[1]).join('\n')}\n`, linkDe(sala.c.i)); return; }
 });
