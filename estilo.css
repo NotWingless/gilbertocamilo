@@ -1,6 +1,6 @@
 /* Biblioteca Gilberto Camilo. Preto de cinema, luz branca e a cor que vem de cada capa. */
 @font-face{font-family:"Literata";src:url(fontes/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
-:root{--t1:#fff;--t2:rgb(255 255 255/.74);--t3:rgb(255 255 255/.58);--risco:rgb(255 255 255/.17);--placa:#121212;--placa2:#1e1e1e;--cor:#f5cd84;--lado:clamp(18px,4.2vw,72px);--topo:68px;--sai:cubic-bezier(.16,1,.3,1);color-scheme:dark}
+:root{--t1:#fff;--t2:rgb(255 255 255/.74);--t3:rgb(255 255 255/.58);--risco:rgb(255 255 255/.17);--placa:#121212;--placa2:#1e1e1e;--cor:#f5cd84;--lado:max(clamp(18px,4.2vw,72px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--topo:68px;--sai:cubic-bezier(.16,1,.3,1);color-scheme:dark}
 *,::before,::after{box-sizing:border-box}
 html{background:#000;scrollbar-color:#4a4a4a #000;-webkit-text-size-adjust:100%}
 html.trava{overflow:hidden}
@@ -259,13 +259,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
 /* ==================== TELAS MENORES ==================== */
 @media (max-width:1240px){.topo nav{gap:16px}.minha span{display:none}}
 @media (max-width:1079px){
-  .sala{display:block;padding:0}.vaga{margin:0}.sobre,.baixo,.lado,.segue{padding-inline:var(--lado)}
-  #palco.preso{position:fixed;left:0;right:0;top:0;width:100%;z-index:35}body[data-rota=m] .topo{display:none}
-  .so-largo{display:none!important}
-  .lado{display:block;background:none;height:auto;contain:none;padding-inline:0}.lado>.abas,.baixo>.abas{display:none}.abas.juntas{display:flex;position:sticky;top:var(--preso,300px);z-index:15;background:#000;padding:0 var(--lado);margin-top:18px}
-  .sala[data-foco=a] .baixo,.sala[data-foco=b] .lado{display:none}
-  .lado .painel,#p-falas,.falas{overflow:visible;display:block}#p-falas[hidden]{display:none}.falas{padding:14px var(--lado) 30px}.passos button{padding-inline:var(--lado)}.dentro{padding-inline:var(--lado) 8px}.rodape-falas{padding-inline:var(--lado)}
-  .luz{height:120vh;opacity:.45}
+  .sala{grid-template-columns:minmax(0,1fr) clamp(286px,31vw,340px)}
   .vive-lista{display:block;min-height:0}.vive-painel{position:static;width:auto;padding:14px 0 30px}@keyframes chega{from{opacity:.2;transform:translateY(-10px)}}
   .vive-foto{position:static;display:none;width:calc(100% + 2*var(--lado));margin:0 calc(-1*var(--lado));height:50vw;-webkit-mask:linear-gradient(transparent,#000 22%,#000 70%,transparent);mask:linear-gradient(transparent,#000 22%,#000 70%,transparent)}.vive-foto::after{content:none}.aberta>.vive-foto{display:block}
   .vive-lista>li{border-top:1px solid var(--risco)}.vive-lista h3 button{padding:.42em 0;color:#fff;font-size:clamp(1.55rem,6.400vw,2.600rem)}
@@ -273,6 +267,13 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
   .cartaz-dia{grid-template-columns:minmax(0,1fr);align-content:end}.busca-tx{position:static}
 }
 @media (max-width:899px){
+  .sala{display:block;padding:0}.vaga{margin:0}.sobre,.baixo,.lado,.segue{padding-inline:var(--lado)}
+  #palco.preso{position:fixed;left:0;right:0;top:0;width:100%;z-index:35}#palco.preso.deitado{position:absolute}body[data-rota=m] .topo{display:none}
+  .so-largo{display:none!important}
+  .lado{display:block;background:none;height:auto;contain:none;padding-inline:0}.lado>.abas,.baixo>.abas{display:none}.abas.juntas{display:flex;position:sticky;top:var(--preso,300px);z-index:15;background:#000;padding:0 var(--lado);margin-top:18px}
+  .sala[data-foco=a] .baixo,.sala[data-foco=b] .lado{display:none}
+  .lado .painel,#p-falas,.falas{overflow:visible;display:block}#p-falas[hidden]{display:none}.falas{padding:14px var(--lado) 30px}.passos button{padding-inline:var(--lado)}.dentro{padding-inline:var(--lado) 8px}.rodape-falas{padding-inline:var(--lado)}
+  .luz{height:120vh;opacity:.45}
   :root{--topo:58px;--barra:calc(62px + env(safe-area-inset-bottom))}
   body{padding-bottom:var(--barra)}
   .topo nav,.procura,.minha{display:none}.topo{justify-content:space-between}
@@ -297,6 +298,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
 @media (min-width:900px) and (max-height:760px){.abre{min-height:520px}.abre-txt{--larg:clamp(460px,36vw,560px);gap:14px;bottom:28px}.abre-p{font-size:1rem}.abre-frase{gap:14px}.abre .sugere>:nth-child(n+6){display:none}.abre-acoes{flex-wrap:nowrap}.abre-acoes .bt{white-space:nowrap;padding-inline:15px}}
 @media (min-width:900px) and (max-height:600px){.abre-txt{--larg:clamp(420px,32vw,500px);gap:12px;bottom:20px}.abre-frase{gap:10px}.abre .campo{height:52px}.abre-achou li:nth-child(n+3){display:none}}
 @media (max-width:899px) and (max-height:650px){.abre{min-height:430px}.abre-p{display:none}.abre-achou li:nth-child(n+3){display:none}}
+@media (max-width:899px) and (max-height:520px) and (orientation:landscape){:root{--barra:calc(46px + env(safe-area-inset-bottom))}.barra a{grid-auto-flow:column;gap:7px}.barra svg{width:19px;height:19px}}
 @media (max-width:420px){.botoes button{width:42px}.botoes [data-p=mudo]{display:none}}
 @media (max-width:400px){#total{display:none}.espera .bt{padding-inline:12px}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

@@ -3,11 +3,11 @@ const { pega, palavras, limpa } = Busca;
 const $ = (s, em = document) => em.querySelector(s), $$ = (s, em = document) => [...em.querySelectorAll(s)];
 const tela = $('#conteudo'), campo = $('#q'), corpo = document.body, raiz = document.documentElement;
 // FORA: onde a biblioteca funciona inteira, para a prévia do Claude (que não toca vídeo) apontar. FIXO: já é o endereço definitivo, pode ser mandado para os outros.
-const NOME = 'Biblioteca Gilberto Camilo', FORA = 'https://raw.githack.com/NotWingless/gilbertocamilo/gh-pages/', FIXO = false;
+const NOME = 'Biblioteca Gilberto Camilo', FORA = 'https://notwingless.github.io/gilbertocamilo/', FIXO = true;
 const CANAL = 'https://www.youtube.com/@gilbertocamilojr', BLOG = 'https://gilbertocamilo.blogspot.com/';
 const LOCAL = { P: 'Porto Alegre', G: 'Gramado', V: 'Arena Videira', U: 'Auditório Araújo Vianna' };
 const MES = 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
-const calma = matchMedia('(prefers-reduced-motion: reduce)'), largo = matchMedia('(min-width: 1080px)'), toque = matchMedia('(hover: none)');
+const calma = matchMedia('(prefers-reduced-motion: reduce)'), largo = matchMedia('(min-width: 900px)'), vivao = matchMedia('(min-width: 1080px)'), toque = matchMedia('(hover: none)');
 // palavras do dia a dia que levam a um tema
 const LEVA = {}; Object.entries({ 0: 'fe', 1: 'graca justica favor justificacao', 2: 'espirito uncao linguas dons pentecostes', 3: 'oracao orar jejum jejuar', 4: 'adoracao adorar louvor louvar presenca', 5: 'prosperidade oferta ofertas dizimo dizimos primicias dinheiro financas dividas trabalho riqueza',
   6: 'palavra palavras confissao declarar', 7: 'cura curar milagre milagres doenca doencas enfermidade', 8: 'identidade', 9: 'familia casamento marido esposa filhos pais mae relacionamento relacionamentos amizade', 10: 'mente emocoes sentimentos ansiedade ansioso depressao tristeza triste medo preocupacao angustia',
@@ -412,7 +412,7 @@ function paragrafos(html) {
 const VERSO = /^\s*[“"(]?\s*((?:[123]|I{1,3})?\s?[A-ZÊÉ][a-zà-ú]{1,14}\.?\s?\d{1,3}\s?[:.]\s?\d{1,3})/;
 function textoHtml(ps, t) {
   const txt = p => p.map(x => x[0]).join('').trim(), T = limpa(t.t).replace(/[^a-z0-9]/g, '');
-  while (ps.length && (limpa(txt(ps[0])).replace(/[^a-z0-9]/g, '').includes(T.slice(0, 18)) && txt(ps[0]).length < 140)) ps = ps.slice(1);
+  while (ps.length && (/^(\d{1,2} de [a-zç.]+ de \d{4}\W*)?(by|por) (pr\.? )?gilberto camilo\W*$/i.test(txt(ps[0])) || limpa(txt(ps[0])).replace(/[^a-z0-9]/g, '').includes(T.slice(0, 18)) && txt(ps[0]).length < 140)) ps = ps.slice(1);
   return ps.map(p => {
     const s = txt(p), neg = p.every(x => x[1] || !x[0].trim()), alto = s === s.toUpperCase() && /[A-ZÀ-Ú]{4}/.test(s), dentro = p.map(([a, b]) => b && !neg ? `<b>${esc(a)}</b>` : esc(a)).join('').trim();
     if (s.length < 95 && !/[.;,”"]$/.test(s) && (neg || alto || s.length < 60 && /^[A-ZÀ-Ú0-9]/.test(s) && !/:$/.test(s)) && !VERSO.test(s)) return `<h3>${alto ? esc(s[0] + s.slice(1).toLowerCase()).replace(/\b(deus|jesus|cristo|senhor|espírito santo)\b/g, m => m[0].toUpperCase() + m.slice(1)) : esc(s)}</h3>`;
@@ -479,19 +479,21 @@ function toca(j, seg, play) {
   for (const b of $$('[data-grav]')) b.setAttribute('aria-pressed', +b.dataset.grav === j);
 }
 // posição do vídeo: na vaga da página, ou pequeno no canto quando se sai da mensagem
+const fundoVideo = () => Player.palco.classList.contains('deitado') ? 0 : Player.palco.getBoundingClientRect().bottom;
 function encaixa() {
   const P = Player.palco, v = $('#vaga'); if (P.classList.contains('cheia')) return;
   const cor = Player.item && por.has(Player.item.m) ? `--cor:${corDe(por.get(Player.item.m).v)};` : '';
   if (v) {
     P.classList.remove('mini', 'barra-mini'); const cel = !largo.matches; P.classList.toggle('preso', cel);
     v.style.height = ''; const com = P.classList.contains('fechado') ? 0 : $('#comandos').offsetHeight || 84, w = v.clientWidth;
-    const alto = cel ? w * 9 / 16 : Math.min(w * 9 / 16, innerHeight * (sala && $('#sala').classList.contains('cinema') ? .86 : .8) - com); const larg = alto * 16 / 9;
-    v.style.height = alto + com + 'px'; raiz.style.setProperty('--preso', alto + com + 'px'); 
+    const livre = innerHeight - com - ($('.barra').offsetHeight || 0), deitado = cel && w * 9 / 16 + com > innerHeight * .8; P.classList.toggle('deitado', deitado); // celular deitado: o vídeo cabe inteiro na tela e rola junto com a página
+    const alto = cel ? Math.min(w * 9 / 16, deitado ? Math.max(livre, 140) : Infinity) : Math.min(w * 9 / 16, innerHeight * (sala && $('#sala').classList.contains('cinema') ? .86 : .8) - com); const larg = alto * 16 / 9;
+    v.style.height = alto + com + 'px'; raiz.style.setProperty('--preso', deitado ? '0px' : alto + com + 'px'); 
     if (cel) { P.style.cssText = `${cor}--alto:${alto}px`; }
     else { const r = v.getBoundingClientRect(); P.style.cssText = `${cor}--alto:${alto}px;left:${r.left + scrollX + (w - larg) / 2}px;top:${r.top + scrollY}px;width:${larg}px`; }
   } else if (Player.item) {
     if (!Player.vivo || !Player.tocando && Player.pos < 2) { Player.encerra(); return; } // nem começou: não precisa ficar no canto
-    P.style.cssText = cor; P.classList.remove('preso');
+    P.style.cssText = cor; P.classList.remove('preso', 'deitado');
     if (Player.vivo && largo.matches) P.classList.add('mini'); else { Player.pausa(); P.classList.add('barra-mini'); }
     const a = $('#mini-volta'); a.href = `#m-${Player.item.m}-${Player.item.j}-${Math.floor(Player.pos)}`; a.textContent = Player.item.titulo;
   }
@@ -503,7 +505,7 @@ function pintaAbas() {
 }
 function trocaAba(g, n) {
   sala[g] = n; sala.foco = g; pintaAbas(); if (n === 'texto' && !$('#texto').childElementCount) abreTexto(0); if (n === 'falas') segueFala(true);
-  if (!largo.matches) { const a = $('.abas.juntas'), topo = Player.palco.getBoundingClientRect().bottom; if (a.getBoundingClientRect().top < topo - 2 || scrollY > a.offsetTop) scrollTo({ top: a.getBoundingClientRect().top + scrollY - topo }); }
+  if (!largo.matches) { const a = $('.abas.juntas'), topo = fundoVideo(); if (a.getBoundingClientRect().top < topo - 2 || scrollY > a.offsetTop) scrollTo({ top: a.getBoundingClientRect().top + scrollY - topo }); }
 }
 function abreTexto(n) {
   const [t, tp] = [textos[sala.c.x[n][0]], sala.c.x[n][1]]; for (const b of $$('[data-tx]')) b.setAttribute('aria-pressed', +b.dataset.tx === n);
@@ -533,7 +535,7 @@ function pintaFalas(q, usa, perto) {
 }
 const placar = q => { $('#dentro output').textContent = !q ? '' : sala.achados.length ? (sala.aqui + 1) + ' de ' + sala.achados.length : 'Nada aqui'; for (const b of $$('[data-ir]')) b.disabled = !sala.achados.length; };
 function rola(e, forca) { // na lateral rola a caixa; no celular, a página
-  if (!e) return; const cx = $('#falas'), y = e.getBoundingClientRect().top, lado = largo.matches, topo = lado ? cx.getBoundingClientRect().top : Player.palco.getBoundingClientRect().bottom, alto = lado ? cx.clientHeight : innerHeight - topo;
+  if (!e) return; const cx = $('#falas'), y = e.getBoundingClientRect().top, lado = largo.matches, topo = lado ? cx.getBoundingClientRect().top : fundoVideo(), alto = lado ? cx.clientHeight : innerHeight - topo;
   const d = y - topo - alto * .34; if (Math.abs(d) < 8) return; // perto desliza, longe pula
   (lado ? cx : window).scrollBy({ top: d, behavior: calma.matches || forca || Math.abs(d) > alto * 1.6 ? 'instant' : 'smooth' });
 }
@@ -573,7 +575,7 @@ Player.ao('fora', (it, previa) => {
   Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>O canal não liberou este vídeo para tocar fora do YouTube.</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${youtube(it.v, s)}" ${fora}>${ic('toca')}Assistir no YouTube</a></p></div>`; Player.tapa.hidden = false;
 });
 Player.ao('erro', (it, cod) => {
-  if (cod === 101 || cod === 150) { const c = por.get(it.m), o = c.r.findIndex((r, n) => n !== it.j && !r[5]); c.r[it.j][5] = 1; if (o >= 0 && sala?.c === c) return toca(o, 0, false); }
+  if (cod === 101 || cod === 150) { const c = por.get(it.m), o = c.r.findIndex((r, n) => n !== it.j && !r[5]); c.r[it.j][5] = 1; if (o >= 0 && sala?.c === c) { recado('Esta gravação não abriu. Tocando a de ' + LOCAL[c.r[o][1]] + '.'); return toca(o, 0, true); } }
   const c = por.get(it.m); Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>${cod ? 'O YouTube não abriu este vídeo aqui.' : 'O player do YouTube não carregou. Verifique a internet.'}</p><p class="acoes">${cod ? '' : '<button type="button" class="bt cheio" data-tenta>Tentar de novo</button>'}<a class="bt${cod ? ' cheio' : ''}" href="${youtube(it.v)}" ${fora}>Assistir no YouTube</a></p></div>`; Player.tapa.hidden = false;
 });
 Player.ao('fim', it => {
@@ -632,7 +634,7 @@ document.addEventListener('click', e => {
     vai(a.getAttribute('href').slice(1), { toca: a.dataset.toca != null || a.id === 'mini-volta', veio: a.dataset.veio, de: a }); return;
   }
   const s = t.closest('.seta'); if (s) { const f = $('.faixa-corre', s.parentNode); f.scrollBy({ left: +s.dataset.anda * f.clientWidth * .85, behavior: calma.matches ? 'auto' : 'smooth' }); return; }
-  const v = t.closest('[data-vive]'); if (v) { const li = v.closest('li'), ja = li.classList.contains('aberta') && !largo.matches; $$('.vive-lista > li').forEach(x => { x.classList.remove('aberta'); $('button', x).setAttribute('aria-expanded', 'false'); }); if (!ja) { li.classList.add('aberta'); v.setAttribute('aria-expanded', 'true'); fotoVive(); if (!largo.matches) { const y = li.getBoundingClientRect().top; if (y < 60) scrollBy({ top: y - 70 }); } } return; }
+  const v = t.closest('[data-vive]'); if (v) { const li = v.closest('li'), ja = li.classList.contains('aberta') && !vivao.matches; $$('.vive-lista > li').forEach(x => { x.classList.remove('aberta'); $('button', x).setAttribute('aria-expanded', 'false'); }); if (!ja) { li.classList.add('aberta'); v.setAttribute('aria-expanded', 'true'); fotoVive(); if (!vivao.matches) { const y = li.getBoundingClientRect().top; if (y < 60) scrollBy({ top: y - 70 }); } } return; }
   const sv = t.closest('[data-salva]'); if (sv) { const on = alternaSalva(+sv.dataset.salva); $$(`[data-salva="${sv.dataset.salva}"]`).forEach(b => { b.setAttribute('aria-pressed', on); $('use', b).setAttribute('href', on ? '#i-lista-cheia' : '#i-lista'); const x = $('span', b); if (x) x.textContent = on ? 'Na sua lista' : 'Salvar na lista'; }); recado(on ? 'Salva na sua lista' : 'Tirada da sua lista'); return; }
   const vs = t.closest('[data-vista]'); if (vs) { alternaVista(+vs.dataset.vista); pintaVista(+vs.dataset.vista); return; }
   if (!sala) return;
