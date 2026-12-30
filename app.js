@@ -34,7 +34,7 @@ const zap = t => 'https://wa.me/?text=' + encodeURIComponent(t);
 const fora = 'target="_blank" rel="noopener"';
 const ic = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const base = () => Player.previa ? OFICIAL : location.origin + location.pathname.replace(/[^/]*$/, '');
-const linkDe = (i, s, g) => base() + 'm/' + i + '/' + (s ? '?t=' + Math.floor(s) + (g ? '&g=' + g : '') : '');
+const linkDe = (i, s, g) => Player.previa && !NO_AR ? youtube(por.get(i).r[g || 0][0], Math.floor(s || 0)) : base() + 'm/' + i + '/' + (s ? '?t=' + Math.floor(s) + (g ? '&g=' + g : '') : '');
 const total = c => c.r[0][2];
 const aberta = c => c.r.findIndex(r => !r[5]);
 const corDe = v => Capa.arte(v[0]).cor;

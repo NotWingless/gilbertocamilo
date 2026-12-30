@@ -1,5 +1,5 @@
 # Biblioteca Gilberto Camilo
 
-Site: https://notwingless.github.io/gilbertocamilo/
+Mensagens do Pr. Gilberto Camilo para assistir, ler e procurar.
 
 Os arquivos deste repositório são gerados por programa. Não edite à mão.
