@@ -24,11 +24,12 @@ const Player = (() => {
   // item: { m: mensagem, j: gravação, v: id do vídeo, trechos: [[seg, título]] }
   async function abre(novo, { seg = 0, toca = false } = {}) {
     const mesmo = item && item.v === novo.v && yt && pronto;
-    item = novo; pos = seg; salvo = 0; palco.hidden = false; tapa.hidden = true; tapa.replaceChildren();
+    item = novo; pos = seg; salvo = 0; palco.hidden = false; tapa.hidden = true; tapa.className = 'tapa'; tapa.replaceChildren();
     palco.classList.remove('fim'); palco.classList.toggle('fechado', !!novo.fechado || previa);
     dur = novo.dur; pinta(); riscaTrechos();
-    if (previa || novo.fechado) { solta(); avisa('fora', novo, previa); return; }
+    if (novo.fechado || previa && toca) { solta(); avisa('fora', novo, previa); return; }
     if (mesmo) { vaiPara(seg || pos, toca); return; }
+    if (!toca) { solta(); avisa('espera', novo, seg); if (!previa) chamaApi().catch(() => {}); return; } // a nossa capa; o YouTube só entra quando a pessoa dá play
     pedido = { v: novo.v, seg, toca };
     if (yt && pronto) { carrega(); return; }
     palco.classList.add('carregando');
@@ -127,7 +128,7 @@ const Player = (() => {
   document.addEventListener('fullscreenchange', trocaCheia); document.addEventListener('webkitfullscreenchange', trocaCheia);
 
   if (semCheia) el.cheia.hidden = true; // no iPhone a tela cheia fica nos botões do próprio YouTube
-  function encerra() { if (item && pos > 5) avisa('guarda', item, pos, dur); solta(); item = null; palco.hidden = true; palco.className = ''; }
+  function encerra() { if (item && yt && pos > 5) avisa('guarda', item, pos, dur); solta(); item = null; palco.hidden = true; palco.className = ''; }
   function pausa() { if (yt && pronto && tocando) yt.pauseVideo(); }
 
   return {

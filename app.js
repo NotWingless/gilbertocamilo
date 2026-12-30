@@ -467,13 +467,13 @@ function mensagem(id, j, seg, op) {
   pintaAbas(); pintaNotas(); falas(); if (x.length && sala.b === 'texto') abreTexto(0);
   if (temTexto) carregaFalas(op.veio === 'busca' || op.aba === 'falas' ? ultima : null, seg);
   const p = G.p[c.i], ini = seg ?? (p && andamento(c) && (p[3] || 0) === j ? Math.max(0, p[0] - 3) : 0);
-  if (seg == null && ini > 20) recado('Continuando de ' + tempo(ini));
+  if (seg == null && ini > 20 && op.toca) recado('Continuando de ' + tempo(ini));
   toca(j, ini, op.toca);
 }
 const itemDe = (c, j) => ({ m: c.i, j, v: c.r[j][0], dur: c.r[j][2], fechado: !!c.r[j][5], leg: c.r[j][3] > 0, trechos: j === 0 ? c.m : [], titulo: c.t });
 function toca(j, seg, play) {
   const c = sala.c; sala.j = j; Player.ajusta({ vel: G.cfg.vel, volume: G.cfg.volume, legenda: G.cfg.legenda });
-  const q = $('.quadro', Player.palco); q.style.backgroundImage = `url(arte/l/${c.v[0]}.webp)`; q.style.backgroundPosition = `50% ${Capa.arte(c.v[0]).l}%`;
+  const q = $('.quadro', Player.palco); q.style.backgroundImage = `url(arte/l/${c.v[0]}.webp)`; q.style.backgroundPosition = `0% ${Capa.arte(c.v[0]).q ?? Capa.arte(c.v[0]).l}%`;
   encaixa(); Player.abre(itemDe(c, j), { seg, toca: play }); encaixa();
   for (const b of $$('[data-grav]')) b.setAttribute('aria-pressed', +b.dataset.grav === j);
 }
@@ -489,7 +489,7 @@ function encaixa() {
     if (cel) { P.style.cssText = `${cor}--alto:${alto}px`; }
     else { const r = v.getBoundingClientRect(); P.style.cssText = `${cor}--alto:${alto}px;left:${r.left + scrollX + (w - larg) / 2}px;top:${r.top + scrollY}px;width:${larg}px`; }
   } else if (Player.item) {
-    if (!Player.tocando && Player.pos < 2) { Player.encerra(); return; } // nem começou: não precisa ficar no canto
+    if (!Player.vivo || !Player.tocando && Player.pos < 2) { Player.encerra(); return; } // nem começou: não precisa ficar no canto
     P.style.cssText = cor; P.classList.remove('preso');
     if (Player.vivo && largo.matches) P.classList.add('mini'); else { Player.pausa(); P.classList.add('barra-mini'); }
     const a = $('#mini-volta'); a.href = `#m-${Player.item.m}-${Player.item.j}-${Math.floor(Player.pos)}`; a.textContent = Player.item.titulo;
@@ -557,6 +557,12 @@ Player.ao('cinema', () => { const s = $('#sala'); if (!s) return; G.cfg.cinema =
 Player.ao('encaixa', () => encaixa());
 Player.ao('encerrou', () => { corpo.classList.remove('tem-mini'); });
 Player.ao('quer', (it, s) => { if (it && sala?.c.i === it.m) toca(sala.j, s ?? Player.pos, true); else if (it) vai(`m-${it.m}-${it.j}-${Math.floor(Player.pos)}`, { toca: true }); });
+// antes do play: a capa da mensagem no lugar do vídeo
+Player.ao('espera', (it, seg) => {
+  const c = por.get(it.m), p = G.p[it.m], segue = seg > 5 && p && Math.abs(p[0] - 3 - seg) < 3, de = seg > 5 ? tempo(seg) : '';
+  Player.tapa.classList.add('com-espera'); Player.tapa.hidden = false;
+  Player.tapa.innerHTML = `<div class="espera"><p class="letreiro" aria-hidden="true" style="--r:${(c.v[3].reduce((n, l) => n + l[2] * .8, 0) * .01136).toFixed(3)}">${letras(c.v[3])}</p><p class="acoes"><button type="button" class="bt cheio" id="da-play">${ic('toca')}${segue ? 'Continuar de ' + de : de ? 'Assistir de ' + de : 'Assistir'}</button>${de ? '<button type="button" class="bt" data-de="0">Do começo</button>' : ''}</p></div>`;
+});
 Player.ao('fora', (it, previa) => {
   const c = por.get(it.m), la = previa && NO_AR, u = la ? OFICIAL + `#m-${c.i}` : youtube(it.v, Math.floor(Player.pos) || 0);
   Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>${previa ? 'Nesta prévia o vídeo não toca. No endereço próprio da biblioteca, ele toca aqui dentro.' : 'O canal não liberou este vídeo para tocar fora do YouTube.'}</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${u}" ${fora}>${ic('toca')}${la ? 'Abrir a biblioteca' : 'Assistir no YouTube'}</a></p></div>`; Player.tapa.hidden = false;
@@ -633,6 +639,7 @@ document.addEventListener('click', e => {
   const ir = t.closest('[data-ir]'); if (ir && sala.achados.length) { sala.aqui = (sala.aqui + +ir.dataset.ir + sala.achados.length) % sala.achados.length; placar($('#achar').value); levaAchado(); return; }
   const ti = t.closest('[data-tira]'); if (ti) { G.n[sala.c.i].splice(+ti.dataset.tira, 1); grava(); pintaNotas(); return; }
   if (t.closest('[data-tenta]')) { toca(sala.j, Player.pos, true); return; }
+  if (sala && t.closest('.espera')) { const b = t.closest('[data-de]'); toca(sala.j, b ? +b.dataset.de : Player.pos, true); return; }
   if (t.closest('#envia')) { const s = Math.floor(Player.pos), m = [...sala.c.m].reverse().find(m => sala.j === 0 && m[0] <= s); compartilha(`${m && s > 30 ? m[1] + '\n' : ''}${sala.c.t}, Pr. Gilberto Camilo`, linkDe(sala.c.i, s > 30 ? s : 0, sala.j)); return; }
   if (t.closest('#leva-notas')) { compartilha(`Minhas anotações: ${sala.c.t}\n\n${G.n[sala.c.i].map(n => tempo(n[0]) + ' ' + n[1]).join('\n')}\n`, linkDe(sala.c.i)); return; }
 });
