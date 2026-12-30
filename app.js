@@ -2,7 +2,7 @@
 const { pega, palavras, limpa } = Busca;
 const $ = (s, em = document) => em.querySelector(s), $$ = (s, em = document) => [...em.querySelectorAll(s)];
 const tela = $('#conteudo'), campo = $('#q'), corpo = document.body, raiz = document.documentElement;
-const NOME = 'Biblioteca Gilberto Camilo', OFICIAL = 'https://notwingless.github.io/gilbertocamilo/';
+const NOME = 'Biblioteca Gilberto Camilo', OFICIAL = 'https://notwingless.github.io/gilbertocamilo/', NO_AR = false; // NO_AR: o endereço oficial já responde
 const CANAL = 'https://www.youtube.com/@gilbertocamilojr', BLOG = 'https://gilbertocamilo.blogspot.com/';
 const LOCAL = { P: 'Porto Alegre', G: 'Gramado', V: 'Arena Videira', U: 'Auditório Araújo Vianna' };
 const MES = 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(' ');
@@ -159,7 +159,7 @@ function ligaParede() {
   const semParede = () => { sec.classList.add('parada'); };
   const larga = innerWidth >= 900 && !navigator.connection?.saveData;
   try {
-    parede = window.Parede && Parede(cv, { total: acervo.length, calma: calma.matches, leve: 'arte/parede-p', nitido: larga || devicePixelRatio > 2 && innerWidth > 500 ? 'arte/parede-g' : null, cores: acervo.map(c => corDe(c.v)), falhou: semParede,
+    parede = window.Parede && Parede(cv, { total: acervo.length, calma: calma.matches, avif: !Player.previa, leve: 'arte/parede-p', nitido: larga || devicePixelRatio > 2 && innerWidth > 500 ? 'arte/parede-g' : null, cores: acervo.map(c => corDe(c.v)), falhou: semParede,
       aponta: i => { nome.textContent = i < 0 ? '' : acervo[i].t; sec.classList.toggle('mira', i >= 0); } });
   } catch (e) { console.warn(e); parede = null; }
   if (!parede) semParede();
@@ -558,8 +558,8 @@ Player.ao('encaixa', () => encaixa());
 Player.ao('encerrou', () => { corpo.classList.remove('tem-mini'); });
 Player.ao('quer', (it, s) => { if (it && sala?.c.i === it.m) toca(sala.j, s ?? Player.pos, true); else if (it) vai(`m-${it.m}-${it.j}-${Math.floor(Player.pos)}`, { toca: true }); });
 Player.ao('fora', (it, previa) => {
-  const c = por.get(it.m), u = previa ? OFICIAL + `#m-${c.i}` : youtube(it.v, Math.floor(Player.pos) || 0);
-  Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>${previa ? 'O vídeo toca no endereço próprio da biblioteca. Aqui é só uma prévia.' : 'O canal não liberou este vídeo para tocar fora do YouTube.'}</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${u}" ${fora}>${ic('toca')}${previa ? 'Abrir a biblioteca' : 'Assistir no YouTube'}</a></p></div>`; Player.tapa.hidden = false;
+  const c = por.get(it.m), la = previa && NO_AR, u = la ? OFICIAL + `#m-${c.i}` : youtube(it.v, Math.floor(Player.pos) || 0);
+  Player.tapa.innerHTML = `${Capa.html(c.v)}<div><p>${previa ? 'Nesta prévia o vídeo não toca. No endereço próprio da biblioteca, ele toca aqui dentro.' : 'O canal não liberou este vídeo para tocar fora do YouTube.'}</p><p class="acoes"><a class="bt cheio" id="tapa-ver" href="${u}" ${fora}>${ic('toca')}${la ? 'Abrir a biblioteca' : 'Assistir no YouTube'}</a></p></div>`; Player.tapa.hidden = false;
 });
 Player.ao('erro', (it, cod) => {
   if (cod === 101 || cod === 150) { const c = por.get(it.m), o = c.r.findIndex((r, n) => n !== it.j && !r[5]); c.r[it.j][5] = 1; if (o >= 0 && sala?.c === c) return toca(o, 0, false); }

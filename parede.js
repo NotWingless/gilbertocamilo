@@ -50,7 +50,7 @@ function Parede(tela, op) {
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const carrega = async u => {
     const pega = async x => { const im = new Image(); im.decoding = 'async'; im.crossOrigin = 'anonymous'; im.src = x; await im.decode(); return im; };
-    const im = await pega(u + '.avif').catch(() => pega(u + '.webp'));
+    const im = op.avif === false ? await pega(u + '.webp') : await pega(u + '.avif').catch(() => pega(u + '.webp'));
     if (im.width > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);

@@ -291,6 +291,7 @@ mark{background:var(--cor);color:#000;padding:0 .12em;margin:0 -.06em}
   .falas p{grid-template-columns:48px 1fr;gap:6px}.sobre .acoes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:stretch}.sobre .acoes .bt{flex-direction:column;gap:7px;padding:11px 6px;min-height:72px;white-space:normal;text-align:center;font-size:.9375rem;line-height:1.15;justify-content:flex-start}.sobre{padding-top:18px;gap:12px}
   .momento a{min-height:400px}
 }
+@media (min-width:900px) and (max-height:740px){.abre{min-height:560px}.abre-txt{--larg:clamp(440px,33vw,560px);gap:15px;bottom:30px}.abre-p{font-size:1rem}.abre-frase{gap:14px}}
 @media (max-width:420px){.botoes button{width:42px}.botoes [data-p=mudo]{display:none}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* navegadores antigos, sem unidades de container: o título sai em letra comum */
